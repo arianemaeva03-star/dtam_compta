@@ -8,6 +8,7 @@ import 'en_construction.dart';
 import 'stock.dart';
 import 'achats.dart';
 import 'ventes.dart';
+import 'charges.dart';
 
 /// Écran d'accueil (troisième écran du Figma) : la grille des modules
 /// et le menu du compte. Chaque tuile ouvre une partie de l'application.
@@ -121,7 +122,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       _tuile('BILAN', Icons.balance, const EcranEnConstruction('Bilan')),
       _tuile('VENTE', Icons.handshake_outlined, const EcranVentes()),
       _tuile('RÉSULTAT', Icons.trending_up, const EcranEnConstruction('Résultat')),
-      _tuile('FINANCES', Icons.account_balance_wallet_outlined, const EcranEnConstruction('Charges')),
+      _tuile('FINANCES', Icons.account_balance_wallet_outlined, const EcranCharges()),
       _tuile('RAPPORTS', Icons.description_outlined, const EcranEnConstruction('Rapports')),
     ];
 
