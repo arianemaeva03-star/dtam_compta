@@ -1,0 +1,39 @@
+/// Fonctions de validation réutilisées dans tous les formulaires.
+/// Chaque validateur retourne null si la valeur est bonne,
+/// ou un message d'erreur sinon (comme vu dans le cours sur les formulaires).
+
+/// Transforme un texte en nombre. Accepte la virgule : "12,50" donne 12.5
+double? lireNombre(String? texte) {
+  if (texte == null) return null;
+  return double.tryParse(texte.trim().replaceAll(',', '.'));
+}
+
+String? validerObligatoire(String? valeur) {
+  if (valeur == null || valeur.trim().isEmpty) {
+    return 'Ce champ est obligatoire';
+  }
+  return null;
+}
+
+String? validerMontant(String? valeur) {
+  final nombre = lireNombre(valeur);
+  if (nombre == null) {
+    return 'Entrez un montant valide (ex. : 12,50)';
+  }
+  if (nombre < 0) {
+    return 'Le montant ne peut pas être négatif';
+  }
+  return null;
+}
+
+/// Vérifie un nombre entier (quantité). "minimum" est la plus petite valeur acceptée.
+String? validerEntier(String? valeur, {int minimum = 0}) {
+  final nombre = int.tryParse(valeur?.trim() ?? '');
+  if (nombre == null) {
+    return 'Entrez un nombre entier (ex. : 10)';
+  }
+  if (nombre < minimum) {
+    return 'La valeur doit être au moins $minimum';
+  }
+  return null;
+}
