@@ -6,6 +6,7 @@ import '../widgets/logo_dtam.dart';
 import 'connexion.dart';
 import 'en_construction.dart';
 import 'stock.dart';
+import 'achats.dart';
 
 /// Écran d'accueil (troisième écran du Figma) : la grille des modules
 /// et le menu du compte. Chaque tuile ouvre une partie de l'application.
@@ -115,7 +116,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
 
     // Les 6 modules du Figma
     final modules = [
-      _tuile('ACHAT', Icons.shopping_cart_outlined, const EcranEnConstruction('Achats')),
+      _tuile('ACHAT', Icons.shopping_cart_outlined, const EcranAchats()),
       _tuile('BILAN', Icons.balance, const EcranEnConstruction('Bilan')),
       _tuile('VENTE', Icons.handshake_outlined, const EcranEnConstruction('Ventes')),
       _tuile('RÉSULTAT', Icons.trending_up, const EcranEnConstruction('Résultat')),
