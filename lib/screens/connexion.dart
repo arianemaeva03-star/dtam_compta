@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/donnees.dart';
 import '../theme/app_colors.dart';
 import '../widgets/logo_dtam.dart';
+import 'inscription.dart';
 
 /// Écran de connexion (premier écran du prototype Figma).
 /// C'est un StatefulWidget car l'œil change l'état du mot de passe (masqué / visible).
@@ -52,7 +53,16 @@ class _EcranConnexionState extends State<EcranConnexion> {
       }
     }
   }
-
+  /// Ouvre l'inscription et récupère l'email du nouveau compte au retour
+  Future<void> _allerInscription() async {
+    final email = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (context) => const EcranInscription()),
+    );
+    if (email != null) {
+      _emailController.text = email; // on pré-remplit l'e-mail
+    }
+  }
   /// Boîte de dialogue pour choisir un nouveau mot de passe
   void _reinitialiserMotDePasse() {
     final emailCtrl = TextEditingController(text: _emailController.text);
@@ -214,10 +224,8 @@ class _EcranConnexionState extends State<EcranConnexion> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    ElevatedButton(
-                      onPressed: () {
-                        // Étape 5 : ici, on ira vers l'écran d'inscription.
-                      },
+                                        ElevatedButton(
+                      onPressed: _allerInscription,
                       child: const Text("S'INSCRIRE"),
                     ),
                   ],
