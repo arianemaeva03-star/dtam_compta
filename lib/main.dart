@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'services/calculs.dart';
 import 'theme/app_theme.dart';
+import 'outils/format.dart';
 
 void main() {
   runApp(const DtamCompta());
@@ -20,7 +22,8 @@ class DtamCompta extends StatelessWidget {
   }
 }
 
-/// Écran provisoire pour vérifier que le thème fonctionne.
+/// Écran provisoire pour vérifier le thème et les calculs.
+/// Il sera remplacé par l'écran de connexion à l'étape 4.
 class EcranTest extends StatelessWidget {
   const EcranTest({super.key});
 
@@ -32,7 +35,9 @@ class EcranTest extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            const Text('Test du thème', style: TextStyle(fontSize: 24)),
+            Text('Résultat net : ${formatMontant(Calculs.resultatNet())}',
+                style: const TextStyle(fontSize: 24)),
+            Text('TVH à remettre : ${formatMontant(Calculs.tvhARemettre())}'),
             const SizedBox(height: 20),
             const TextField(
               decoration: InputDecoration(hintText: 'Saisir votre adresse e-mail'),
