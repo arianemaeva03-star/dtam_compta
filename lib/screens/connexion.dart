@@ -4,6 +4,7 @@ import '../services/donnees.dart';
 import '../theme/app_colors.dart';
 import '../widgets/logo_dtam.dart';
 import 'inscription.dart';
+import 'accueil.dart';
 
 /// Écran de connexion (premier écran du prototype Figma).
 /// C'est un StatefulWidget car l'œil change l'état du mot de passe (masqué / visible).
@@ -42,13 +43,10 @@ class _EcranConnexionState extends State<EcranConnexion> {
             content: Text('Bienvenue ${donnees.utilisateurConnecte!.nomComplet} !'),
           ),
         );
-        // Étape 6 : ici, on ira vers l'écran d'accueil.
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('E-mail ou mot de passe incorrect'),
-            backgroundColor: AppColors.erreur,
-          ),
+                // On remplace la connexion par l'accueil (pas de retour possible vers la connexion)
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const EcranAccueil()),
         );
       }
     }
