@@ -61,6 +61,18 @@ class DataService {
     utilisateurConnecte = null;
   }
 
+  /// Change le mot de passe d'un compte. Retourne false si l'email n'existe pas.
+  bool reinitialiserMotDePasse(String email, String nouveauMotDePasse) {
+    final emailMinuscule = email.trim().toLowerCase();
+    for (final u in utilisateurs) {
+      if (u.email == emailMinuscule) {
+        u.motDePasse = nouveauMotDePasse;
+        return true;
+      }
+    }
+    return false;
+  }
+
   // ===================== PRODUITS (STOCK) =====================
 
   Produit? trouverProduit(int id) {
