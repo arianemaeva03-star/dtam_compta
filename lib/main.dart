@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/connexion.dart';
 import 'services/donnees.dart';
@@ -21,6 +22,16 @@ class DtamCompta extends StatelessWidget {
       title: 'DTAM Compta',
       debugShowCheckedModeBanner: false, // enlève la bande "DEBUG"
       theme: AppTheme.theme, // applique les couleurs du Figma partout
+
+      // Application en français (Canada) : calendrier, boutons "Annuler" / "OK", etc.
+      locale: const Locale('fr', 'CA'),
+      supportedLocales: const [Locale('fr', 'CA')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+
       home: const EcranConnexion(), // premier écran de l'application
     );
   }
