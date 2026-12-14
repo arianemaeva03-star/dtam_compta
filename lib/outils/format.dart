@@ -1,4 +1,4 @@
-/// Fonctions pour afficher les montants et les dates en français.
+// Fonctions pour afficher les montants et les dates en français.
 
 /// Exemple : 1250.5 devient "1 250,50 $"
 String formatMontant(double montant) {

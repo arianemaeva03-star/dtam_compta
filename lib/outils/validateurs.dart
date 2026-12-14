@@ -1,6 +1,6 @@
-/// Fonctions de validation réutilisées dans tous les formulaires.
-/// Chaque validateur retourne null si la valeur est bonne,
-/// ou un message d'erreur sinon (comme vu dans le cours sur les formulaires).
+// Fonctions de validation réutilisées dans tous les formulaires.
+// Chaque validateur retourne null si la valeur est bonne,
+// ou un message d'erreur sinon (comme vu dans le cours sur les formulaires).
 
 /// Transforme un texte en nombre. Accepte la virgule : "12,50" donne 12.5
 double? lireNombre(String? texte) {
