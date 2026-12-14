@@ -123,7 +123,7 @@ class _EcranInscriptionState extends State<EcranInscription> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
-                        hintText: 'Saisir votre adresse e-mail',
+                      hintText: 'nom@dtam.ca',
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {

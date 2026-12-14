@@ -49,3 +49,13 @@ String? validerEmail(String? valeur) {
   }
   return null;
 }
+
+/// Seules les adresses de l'entreprise (qui se terminent par @dtam.ca) sont acceptées
+String? validerEmailDtam(String? valeur) {
+  final erreur = validerEmail(valeur); // d'abord, la forme de l'adresse
+  if (erreur != null) return erreur;
+  if (!valeur!.trim().toLowerCase().endsWith('@dtam.ca')) {
+        return 'Utilisez votre adresse de l\'entreprise (ex. : nom@dtam.ca)';
+  }
+  return null;
+}

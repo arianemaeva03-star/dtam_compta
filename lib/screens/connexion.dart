@@ -175,14 +175,14 @@ class _EcranConnexionState extends State<EcranConnexion> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        hintText: 'Saisir votre adresse e-mail',
+                      hintText: 'nom@dtam.ca',
                         errorText: _erreurEmail, // message si le compte n'existe pas
                       ),
                       // Dès qu'on corrige l'e-mail, le message disparaît
                       onChanged: (_) {
                         if (_erreurEmail != null) setState(() => _erreurEmail = null);
                       },
-                      validator: validerEmail,
+                      validator: validerEmailDtam,
                     ),
                     const SizedBox(height: 24),
 
