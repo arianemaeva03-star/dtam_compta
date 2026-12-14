@@ -39,17 +39,22 @@ class AppTheme {
         ),
       ),
 
-      // Champs de saisie gris clair, sans bordure, coins arrondis
-      inputDecorationTheme: InputDecorationTheme(
+            // Champs de saisie gris clair, coins arrondis.
+      // UnderlineInputBorder : le petit titre (label) reste À L'INTÉRIEUR du champ.
+      inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         fillColor: AppColors.champ,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: UnderlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
           borderSide: BorderSide.none,
         ),
+        // Quand on écrit dans le champ : un trait bleu marine en bas
+        focusedBorder: UnderlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          borderSide: BorderSide(color: AppColors.marine, width: 2),
+        ),
       ),
-
       // Bouton flottant "+" des listes
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.marine,

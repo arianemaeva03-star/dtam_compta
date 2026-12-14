@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../services/donnees.dart';
 import '../theme/app_colors.dart';
+import '../widgets/avatar_utilisateur.dart';
 import '../widgets/logo_dtam.dart';
-import 'connexion.dart';
-import 'en_construction.dart';
-import 'stock.dart';
 import 'achats.dart';
-import 'ventes.dart';
-import 'charges.dart';
-import 'taxes.dart';
-import 'resultat.dart';
 import 'bilan.dart';
-
+import 'charges.dart';
+import 'connexion.dart';
+import 'mes_donnees.dart';
+import 'mon_compte.dart';
+import 'rapports.dart';
+import 'resultat.dart';
+import 'stock.dart';
+import 'taxes.dart';
+import 'ventes.dart';
 
 /// Écran d'accueil (troisième écran du Figma) : la grille des modules
 /// et le menu du compte. Chaque tuile ouvre une partie de l'application.
@@ -54,11 +56,13 @@ class _EcranAccueilState extends State<EcranAccueil> {
   }
 
   /// Ouvre un écran (navigation standard du cours : Navigator.push)
-  void _ouvrir(Widget ecran) {
-    Navigator.push(
+  /// Au retour, on rafraîchit l'accueil (ex. : le nom a changé dans Mon compte)
+  Future<void> _ouvrir(Widget ecran) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => ecran),
     );
+    setState(() {});
   }
 
   /// Demande une confirmation puis revient à l'écran de connexion
@@ -127,7 +131,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       _tuile('VENTE', Icons.handshake_outlined, const EcranVentes()),
       _tuile('RÉSULTAT', Icons.trending_up, const EcranResultat()),
       _tuile('FINANCES', Icons.account_balance_wallet_outlined, const EcranCharges()),
-      _tuile('RAPPORTS', Icons.description_outlined, const EcranEnConstruction('Rapports')),
+      _tuile('RAPPORTS', Icons.description_outlined, const EcranRapports()),
     ];
 
     // Les modules ajoutés par "Plus d'options"
@@ -156,15 +160,15 @@ class _EcranAccueilState extends State<EcranAccueil> {
                         icon: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.person_outline, color: AppColors.bleuIcone, size: 30),
+                            AvatarUtilisateur(), // rond avec les initiales
                             Icon(Icons.keyboard_arrow_down, color: AppColors.bleuIcone),
                           ],
                         ),
                         onSelected: (choix) {
                           if (choix == 'compte') {
-                            _ouvrir(const EcranEnConstruction('Mon compte'));
+                            _ouvrir(const EcranMonCompte());
                           } else if (choix == 'donnees') {
-                            _ouvrir(const EcranEnConstruction('Mes données'));
+                            _ouvrir(const EcranMesDonnees());
                           } else if (choix == 'deconnexion') {
                             _seDeconnecter();
                           }
