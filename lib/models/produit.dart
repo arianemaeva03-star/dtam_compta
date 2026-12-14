@@ -35,4 +35,26 @@ class Produit {
     final jours = joursAvantExpiration();
     return jours != null && jours >= 0 && jours <= 30;
   }
+
+  /// Transforme l'objet en Map, pour le sauvegarder en JSON
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nom': nom,
+        'prixAchat': prixAchat,
+        'prixVente': prixVente,
+        'stockInitial': stockInitial,
+        // Une date ne peut pas aller directement en JSON : on la met en texte
+        'dateExpiration': dateExpiration?.toIso8601String(),
+      };
+
+  /// Recrée l'objet à partir du JSON sauvegardé
+  factory Produit.fromJson(Map<String, dynamic> json) => Produit(
+        id: json['id'],
+        nom: json['nom'],
+        prixAchat: (json['prixAchat'] as num).toDouble(),
+        prixVente: (json['prixVente'] as num).toDouble(),
+        stockInitial: json['stockInitial'],
+        dateExpiration:
+            json['dateExpiration'] == null ? null : DateTime.parse(json['dateExpiration']),
+      );
 }

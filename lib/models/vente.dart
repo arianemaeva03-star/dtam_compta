@@ -21,4 +21,24 @@ class Vente {
   double get montantHT => quantite * prixUnitaire;
   double get tvh => Taxes.calculerTvh(montantHT); // TVH perçue : à remettre à l'État
   double get montantTTC => montantHT + tvh;
+
+  /// Transforme l'objet en Map, pour le sauvegarder en JSON
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'produitId': produitId,
+        'client': client,
+        'quantite': quantite,
+        'prixUnitaire': prixUnitaire,
+        'date': date.toIso8601String(),
+      };
+
+  /// Recrée l'objet à partir du JSON sauvegardé
+  factory Vente.fromJson(Map<String, dynamic> json) => Vente(
+        id: json['id'],
+        produitId: json['produitId'],
+        client: json['client'],
+        quantite: json['quantite'],
+        prixUnitaire: (json['prixUnitaire'] as num).toDouble(),
+        date: DateTime.parse(json['date']),
+      );
 }

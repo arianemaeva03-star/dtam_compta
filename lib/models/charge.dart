@@ -29,4 +29,24 @@ class Charge {
   });
 
   double get tvh => taxable ? Taxes.calculerTvh(montant) : 0;
+
+  /// Transforme l'objet en Map, pour le sauvegarder en JSON
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'libelle': libelle,
+        'categorie': categorie,
+        'montant': montant,
+        'taxable': taxable,
+        'date': date.toIso8601String(),
+      };
+
+  /// Recrée l'objet à partir du JSON sauvegardé
+  factory Charge.fromJson(Map<String, dynamic> json) => Charge(
+        id: json['id'],
+        libelle: json['libelle'],
+        categorie: json['categorie'],
+        montant: (json['montant'] as num).toDouble(),
+        taxable: json['taxable'],
+        date: DateTime.parse(json['date']),
+      );
 }
