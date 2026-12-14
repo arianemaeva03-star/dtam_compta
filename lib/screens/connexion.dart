@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../outils/validateurs.dart';
 import '../services/donnees.dart';
 import '../theme/app_colors.dart';
 import '../widgets/logo_dtam.dart';
-import 'inscription.dart';
 import 'accueil.dart';
+import 'inscription.dart';
 
 /// Écran de connexion (premier écran du prototype Figma).
 /// C'est un StatefulWidget car l'œil change l'état du mot de passe (masqué / visible).
@@ -21,6 +22,10 @@ class _EcranConnexionState extends State<EcranConnexion> {
   final _motDePasseController = TextEditingController();
   bool _masquerMotDePasse = true;
 
+  // Messages affichés sous les champs quand la connexion échoue
+  String? _erreurEmail;
+  String? _erreurMotDePasse;
+
   @override
   void dispose() {
     // On libère les contrôleurs quand l'écran est fermé
@@ -29,28 +34,49 @@ class _EcranConnexionState extends State<EcranConnexion> {
     super.dispose();
   }
 
-  /// Vérifie le formulaire puis l'email et le mot de passe
+  /// Vérifie le formulaire, puis l'e-mail et le mot de passe
   void _seConnecter() {
-    if (_formKey.currentState!.validate()) {
-      final reussi = donnees.connecter(
-        _emailController.text,
-        _motDePasseController.text,
-      );
+    // On efface les anciens messages d'erreur
+    setState(() {
+      _erreurEmail = null;
+      _erreurMotDePasse = null;
+    });
 
-      if (reussi) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Bienvenue ${donnees.utilisateurConnecte!.nomComplet} !'),
-          ),
-        );
-                // On remplace la connexion par l'accueil (pas de retour possible vers la connexion)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const EcranAccueil()),
-        );
-      }
+    // 1. Le format des champs (champ vide, e-mail mal écrit, mot de passe trop court)
+    if (!_formKey.currentState!.validate()) return;
+
+    // 2. Le compte existe-t-il ?
+    final email = _emailController.text.trim().toLowerCase();
+    final compteExiste = donnees.utilisateurs.any((u) => u.email == email);
+    if (!compteExiste) {
+      setState(() {
+        _erreurEmail = 'Aucun compte n\'existe avec cet e-mail';
+      });
+      return;
     }
+
+    // 3. Le mot de passe est-il le bon ?
+    final reussi = donnees.connecter(email, _motDePasseController.text);
+    if (!reussi) {
+      setState(() {
+        _erreurMotDePasse = 'Mot de passe incorrect';
+      });
+      return;
+    }
+
+    // 4. Connexion réussie
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Bienvenue ${donnees.utilisateurConnecte!.nomComplet} !'),
+      ),
+    );
+    // On remplace la connexion par l'accueil (pas de retour possible vers la connexion)
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const EcranAccueil()),
+    );
   }
+
   /// Ouvre l'inscription et récupère l'email du nouveau compte au retour
   Future<void> _allerInscription() async {
     final email = await Navigator.push<String>(
@@ -61,6 +87,7 @@ class _EcranConnexionState extends State<EcranConnexion> {
       _emailController.text = email; // on pré-remplit l'e-mail
     }
   }
+
   /// Boîte de dialogue pour choisir un nouveau mot de passe
   void _reinitialiserMotDePasse() {
     final emailCtrl = TextEditingController(text: _emailController.text);
@@ -147,18 +174,15 @@ class _EcranConnexionState extends State<EcranConnexion> {
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Saisir votre adresse e-mail',
+                        errorText: _erreurEmail, // message si le compte n'existe pas
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Ce champ est obligatoire';
-                        }
-                        if (!value.contains('@')) {
-                          return 'E-mail invalide';
-                        }
-                        return null;
+                      // Dès qu'on corrige l'e-mail, le message disparaît
+                      onChanged: (_) {
+                        if (_erreurEmail != null) setState(() => _erreurEmail = null);
                       },
+                      validator: validerEmail,
                     ),
                     const SizedBox(height: 24),
 
@@ -188,6 +212,7 @@ class _EcranConnexionState extends State<EcranConnexion> {
                       obscureText: _masquerMotDePasse,
                       decoration: InputDecoration(
                         hintText: 'Saisir votre mot de passe',
+                        errorText: _erreurMotDePasse, // message si le mot de passe est faux
                         // L'œil : affiche ou masque le mot de passe
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -200,6 +225,9 @@ class _EcranConnexionState extends State<EcranConnexion> {
                           },
                         ),
                       ),
+                      onChanged: (_) {
+                        if (_erreurMotDePasse != null) setState(() => _erreurMotDePasse = null);
+                      },
                       validator: (value) {
                         if (value == null || value.length < 8) {
                           return 'Le mot de passe doit contenir au moins 8 caractères';
@@ -222,7 +250,7 @@ class _EcranConnexionState extends State<EcranConnexion> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                                        ElevatedButton(
+                    ElevatedButton(
                       onPressed: _allerInscription,
                       child: const Text("S'INSCRIRE"),
                     ),

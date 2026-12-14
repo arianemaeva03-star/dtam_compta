@@ -37,3 +37,15 @@ String? validerEntier(String? valeur, {int minimum = 0}) {
   }
   return null;
 }
+
+/// Vérifie qu'une adresse e-mail a la bonne forme : nom@domaine.extension
+String? validerEmail(String? valeur) {
+  if (valeur == null || valeur.trim().isEmpty) {
+    return 'Ce champ est obligatoire';
+  }
+  final forme = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  if (!forme.hasMatch(valeur.trim())) {
+    return 'Adresse e-mail invalide (ex. : nom@exemple.ca)';
+  }
+  return null;
+}
