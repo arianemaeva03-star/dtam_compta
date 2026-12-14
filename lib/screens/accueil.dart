@@ -7,6 +7,7 @@ import '../widgets/logo_dtam.dart';
 import 'achats.dart';
 import 'bilan.dart';
 import 'charges.dart';
+import 'cloture.dart';
 import 'connexion.dart';
 import 'mes_donnees.dart';
 import 'mon_compte.dart';
@@ -138,6 +139,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
     if (_afficherPlusOptions) {
       modules.add(_tuile('STOCK', Icons.inventory_2_outlined, const EcranStock()));
       modules.add(_tuile('TAXES', Icons.receipt_long_outlined, const EcranTaxes()));
+            modules.add(_tuile('CLÔTURE', Icons.point_of_sale, const EcranCloture()));
     }
 
     return Scaffold(
