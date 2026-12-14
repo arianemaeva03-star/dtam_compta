@@ -53,7 +53,16 @@ class Calculs {
     }
     return total;
   }
-
+  /// Total des charges pour chaque catégorie (ex. : Loyer : 600 $)
+  static Map<String, double> chargesParCategorie({DateTime? mois}) {
+    final totaux = <String, double>{};
+    for (final c in donnees.charges) {
+      if (_dansLeMois(c.date, mois)) {
+        totaux[c.categorie] = (totaux[c.categorie] ?? 0) + c.montant;
+      }
+    }
+    return totaux;
+  }
   /// Résultat net = marge brute - charges (positif = bénéfice, négatif = perte)
   static double resultatNet({DateTime? mois}) {
     return margeBrute(mois: mois) - totalCharges(mois: mois);
