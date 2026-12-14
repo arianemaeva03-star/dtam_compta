@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/achat.dart';
 import '../models/charge.dart';
 import '../models/element_bilan.dart';
@@ -6,9 +10,13 @@ import '../models/utilisateur.dart';
 import '../models/vente.dart';
 
 /// Gère toutes les données de l'application.
-/// Les données sont gardées en mémoire dans des listes (comme vu en cours) :
-/// elles sont perdues quand on ferme l'application.
+/// Les données sont gardées en mémoire dans des listes (comme vu en cours),
+/// et sauvegardées en JSON sur l'appareil après chaque changement
+/// (avec le package shared_preferences) : elles restent quand on ferme l'application.
 class DataService {
+  // Le nom sous lequel les données sont enregistrées sur l'appareil
+  static const _cle = 'dtam_compta_donnees';
+
   final List<Utilisateur> utilisateurs = [];
   Utilisateur? utilisateurConnecte;
 
@@ -25,8 +33,62 @@ class DataService {
     return _dernierId;
   }
 
-  DataService() {
+  // ===================== SAUVEGARDE (JSON) =====================
+
+  /// Charge les données sauvegardées, au démarrage de l'application.
+  /// Au tout premier lancement, il n'y a rien : on met les données d'exemple.
+  Future<void> charger() async {
+    final prefs = await SharedPreferences.getInstance();
+    final texte = prefs.getString(_cle);
+
+    if (texte == null) {
+      _chargerExemples();
+      await sauvegarder();
+      return;
+    }
+
+    try {
+      final json = jsonDecode(texte) as Map<String, dynamic>;
+      _dernierId = json['dernierId'];
+      utilisateurs.addAll((json['utilisateurs'] as List).map((e) => Utilisateur.fromJson(e)));
+      produits.addAll((json['produits'] as List).map((e) => Produit.fromJson(e)));
+      achats.addAll((json['achats'] as List).map((e) => Achat.fromJson(e)));
+      ventes.addAll((json['ventes'] as List).map((e) => Vente.fromJson(e)));
+      charges.addAll((json['charges'] as List).map((e) => Charge.fromJson(e)));
+      elementsBilan.addAll((json['elementsBilan'] as List).map((e) => ElementBilan.fromJson(e)));
+    } catch (erreur) {
+      // Si la sauvegarde est abîmée, on repart des données d'exemple
+      await reinitialiser();
+    }
+  }
+
+  /// Enregistre toutes les listes en JSON sur l'appareil
+  Future<void> sauvegarder() async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = {
+      'dernierId': _dernierId,
+      'utilisateurs': utilisateurs.map((u) => u.toJson()).toList(),
+      'produits': produits.map((p) => p.toJson()).toList(),
+      'achats': achats.map((a) => a.toJson()).toList(),
+      'ventes': ventes.map((v) => v.toJson()).toList(),
+      'charges': charges.map((c) => c.toJson()).toList(),
+      'elementsBilan': elementsBilan.map((e) => e.toJson()).toList(),
+    };
+    await prefs.setString(_cle, jsonEncode(json));
+  }
+
+  /// Efface tout et remet les données d'exemple (utile pour une démonstration)
+  Future<void> reinitialiser() async {
+    utilisateurs.clear();
+    produits.clear();
+    achats.clear();
+    ventes.clear();
+    charges.clear();
+    elementsBilan.clear();
+    utilisateurConnecte = null;
+    _dernierId = 0;
     _chargerExemples();
+    await sauvegarder();
   }
 
   // ===================== UTILISATEURS =====================
@@ -42,6 +104,7 @@ class DataService {
       email: emailMinuscule,
       motDePasse: motDePasse,
     ));
+    sauvegarder();
     return true;
   }
 
@@ -67,6 +130,7 @@ class DataService {
     for (final u in utilisateurs) {
       if (u.email == emailMinuscule) {
         u.motDePasse = nouveauMotDePasse;
+        sauvegarder();
         return true;
       }
     }
@@ -84,11 +148,13 @@ class DataService {
 
   void ajouterProduit(Produit produit) {
     produits.add(produit);
+    sauvegarder();
   }
 
   void modifierProduit(Produit produit) {
     final index = produits.indexWhere((p) => p.id == produit.id);
     if (index != -1) produits[index] = produit;
+    sauvegarder();
   }
 
   /// Retourne false si le produit est utilisé dans un achat ou une vente
@@ -99,6 +165,7 @@ class DataService {
     if (utilise) return false;
 
     produits.removeWhere((p) => p.id == id);
+    sauvegarder();
     return true;
   }
 
@@ -129,60 +196,72 @@ class DataService {
 
   void ajouterAchat(Achat achat) {
     achats.add(achat);
+    sauvegarder();
   }
 
   void modifierAchat(Achat achat) {
     final index = achats.indexWhere((a) => a.id == achat.id);
     if (index != -1) achats[index] = achat;
+    sauvegarder();
   }
 
   void supprimerAchat(int id) {
     achats.removeWhere((a) => a.id == id);
+    sauvegarder();
   }
 
   // ===================== VENTES =====================
 
   void ajouterVente(Vente vente) {
     ventes.add(vente);
+    sauvegarder();
   }
 
   void modifierVente(Vente vente) {
     final index = ventes.indexWhere((v) => v.id == vente.id);
     if (index != -1) ventes[index] = vente;
+    sauvegarder();
   }
 
   void supprimerVente(int id) {
     ventes.removeWhere((v) => v.id == id);
+    sauvegarder();
   }
 
   // ===================== CHARGES =====================
 
   void ajouterCharge(Charge charge) {
     charges.add(charge);
+    sauvegarder();
   }
 
   void modifierCharge(Charge charge) {
     final index = charges.indexWhere((c) => c.id == charge.id);
     if (index != -1) charges[index] = charge;
+    sauvegarder();
   }
 
   void supprimerCharge(int id) {
     charges.removeWhere((c) => c.id == id);
+    sauvegarder();
   }
 
   // ===================== BILAN =====================
 
   void ajouterElementBilan(ElementBilan element) {
     elementsBilan.add(element);
+    sauvegarder();
   }
 
   void modifierElementBilan(ElementBilan element) {
     final index = elementsBilan.indexWhere((e) => e.id == element.id);
     if (index != -1) elementsBilan[index] = element;
+    sauvegarder();
   }
 
   void supprimerElementBilan(int id) {
     elementsBilan.removeWhere((e) => e.id == id);
+    sauvegarder();
   }
 
   // ===================== DONNÉES D'EXEMPLE =====================

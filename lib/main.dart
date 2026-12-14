@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'screens/connexion.dart';
+import 'services/donnees.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  // Obligatoire avant d'utiliser shared_preferences au démarrage
+  WidgetsFlutterBinding.ensureInitialized();
+  // On récupère les données sauvegardées avant d'afficher l'application
+  await donnees.charger();
   runApp(const DtamCompta());
 }
 

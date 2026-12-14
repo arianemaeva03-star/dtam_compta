@@ -51,7 +51,8 @@ class _EcranMonCompteState extends State<EcranMonCompte> {
     if (_motDePasseController.text.isNotEmpty) {
       u.motDePasse = _motDePasseController.text;
     }
-
+    donnees.sauvegarder(); // on enregistre le profil modifié
+    
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Profil mis à jour')),
     );
