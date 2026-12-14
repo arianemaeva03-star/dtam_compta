@@ -4,6 +4,7 @@ import '../services/calculs.dart';
 import '../services/donnees.dart';
 import '../theme/app_colors.dart';
 import '../widgets/ligne_montant.dart';
+import 'connexion.dart';
 
 /// Écran Mes données : un résumé de tout ce qui est enregistré dans l'application.
 class EcranMesDonnees extends StatelessWidget {
@@ -18,6 +19,45 @@ class EcranMesDonnees extends StatelessWidget {
         '$nombre',
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
       ),
+    );
+  }
+
+  /// Remet les données d'exemple, après confirmation, puis retourne à la connexion
+  void _reinitialiser(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (contextDialogue) {
+        return AlertDialog(
+          title: const Text('Réinitialiser les données'),
+          content: const Text(
+            'Toutes vos données seront effacées et remplacées par les données d\'exemple. '
+            'Voulez-vous continuer ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(contextDialogue),
+              child: const Text('Annuler'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(contextDialogue);
+                await donnees.reinitialiser();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Données réinitialisées')),
+                );
+                // On retourne à la connexion et on ferme tous les autres écrans
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const EcranConnexion()),
+                  (route) => false,
+                );
+              },
+              child: const Text('Réinitialiser'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -79,6 +119,22 @@ class EcranMesDonnees extends StatelessWidget {
                       LigneMontant('Capitaux propres', Calculs.capitauxPropres(), gras: true),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // ----- Sauvegarde -----
+              const Text(
+                'Vos données sont sauvegardées automatiquement sur cet appareil.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _reinitialiser(context),
+                icon: const Icon(Icons.restart_alt, color: AppColors.erreur),
+                label: const Text(
+                  'Réinitialiser les données d\'exemple',
+                  style: TextStyle(color: AppColors.erreur),
                 ),
               ),
             ],
